@@ -48,8 +48,20 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Install the XCUITest driver
-        run: npx appium driver install xcuitest
+      # The XCUITest driver is a devDependency, locked beside the Appium server it
+      # needs: `npm ci` installed both, and Appium loads a driver the project
+      # declares. Do not go back to `appium driver install xcuitest` here. It
+      # takes the newest driver, the server stays the one in the lockfile, and
+      # when driver 13 began to need Appium 4 this run stopped at that line for
+      # six weeks (server 3.8.0). Move the two together, in package.json.
+      - name: Check that Appium sees the XCUITest driver
+        run: |
+          echo "appium $(npx appium --version)"
+          if ! DRIVER="$(npx appium driver list --installed --json 2>/dev/null | jq -er '.xcuitest.version')"; then
+            echo "::error::Appium does not list the xcuitest driver that package.json declares."
+            exit 1
+          fi
+          echo "xcuitest driver $DRIVER"
 
       # Whatever iPhone the runner image has, newest runtime last. Chosen here
       # rather than hard-coded, because runner images move to new Xcode and iOS
@@ -121,8 +133,11 @@ jobs:
         if: steps.upload.outcome == 'success'
         run: python3 e2e/assert-launch-landed.py qualflare-appium --before "${{ steps.runs_before.outputs.count }}"
 
+      # `!cancelled()` on the last two steps: a condition without a status check
+      # runs only while every earlier step passed. When the upload failed, both
+      # were skipped, and a red suite left neither its reports nor its verdict.
       - name: Keep the reports and Appium's logs when something went wrong
-        if: steps.suite.outcome != 'success' || steps.verify.outcome != 'success'
+        if: ${{ !cancelled() && (steps.suite.outcome != 'success' || steps.verify.outcome != 'success') }}
         uses: actions/upload-artifact@v7
         with:
           name: e2e-results
@@ -133,7 +148,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Fail if the suite or the verifier was red
-        if: steps.suite.outcome != 'success' || steps.verify.outcome != 'success'
+        if: ${{ !cancelled() && (steps.suite.outcome != 'success' || steps.verify.outcome != 'success') }}
         run: |
-          echo "::error::Dogfood suite=${{ steps.suite.outcome }} verifier=${{ steps.verify.outcome }} — the data was still uploaded so the regression is visible in Qualflare."
+          echo "::error::Dogfood suite=${{ steps.suite.outcome }} verifier=${{ steps.verify.outcome }} upload=${{ steps.upload.outcome }}. If the upload succeeded, the red run is visible in Qualflare."
           exit 1
