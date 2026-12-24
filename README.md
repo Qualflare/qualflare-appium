@@ -94,7 +94,8 @@ except that the framework label isn't configurable here.
 ```bash
 npm install
 npm test && npm run test:built && npm run test:integration
-# The real-simulator dogfood: boot a simulator first
+# The real-simulator dogfood: boot a simulator first. `npm install` brings
+# Appium 4 and its XCUITest driver; they need Node 22.22.2+, 24.15+ or 26+.
 SIM_UDID=… SIM_NAME="iPhone 17 Pro" SIM_VERSION=26.0 npm run e2e
 ```
 

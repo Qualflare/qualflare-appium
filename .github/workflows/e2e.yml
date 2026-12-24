@@ -48,8 +48,20 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Install the XCUITest driver
-        run: npx appium driver install xcuitest
+      # The XCUITest driver is a devDependency, locked beside the Appium server it
+      # needs: `npm ci` installed both, and Appium loads a driver the project
+      # declares. Do not go back to `appium driver install xcuitest` here. It
+      # takes the newest driver, the server stays the one in the lockfile, and
+      # when driver 13 began to need Appium 4 this run stopped at that line for
+      # six weeks (server 3.8.0). Move the two together, in package.json.
+      - name: Check that Appium sees the XCUITest driver
+        run: |
+          echo "appium $(npx appium --version)"
+          if ! DRIVER="$(npx appium driver list --installed --json 2>/dev/null | jq -er '.xcuitest.version')"; then
+            echo "::error::Appium does not list the xcuitest driver that package.json declares."
+            exit 1
+          fi
+          echo "xcuitest driver $DRIVER"
 
       # Whatever iPhone the runner image has, newest runtime last. Chosen here
       # rather than hard-coded, because runner images move to new Xcode and iOS
