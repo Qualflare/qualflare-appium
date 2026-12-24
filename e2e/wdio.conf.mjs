@@ -52,8 +52,10 @@ export const config = {
   // appiumStartTimeout: the service waits 30 seconds by default. On 2026-10-12
   // a cold runner took longer; the service gave up, the run carried on, and it
   // passed only because Appium was up before the first worker asked.
+  // logPath: Appium's log goes to e2e/wdio-appium.log, which the workflow keeps
+  // when the run is red. Without it nothing keeps Appium's output.
   services: [
-    ['appium', { command: 'appium', appiumStartTimeout: 120000, args: { port: 4723 } }],
+    ['appium', { command: 'appium', appiumStartTimeout: 120000, logPath: './', args: { port: 4723 } }],
   ],
   port: 4723,
   reporters: ['spec', ['@qualflare/appium', { resultsDir: '../e2e-results', environment: 'production' }]],
