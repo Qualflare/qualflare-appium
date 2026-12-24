@@ -9,7 +9,8 @@
 //
 // The simulator is chosen by the workflow (whatever iPhone the runner has) and
 // passed in through SIM_UDID / SIM_NAME / SIM_VERSION. Locally, set those to a
-// booted simulator: `xcrun simctl list devices booted`.
+// booted simulator: `xcrun simctl list devices booted`. The run is headless, so
+// the driver quits the Simulator app if it is open, with every window in it.
 //
 // NO failing tests, by construction: this run is uploaded, so red has to mean a
 // real regression rather than fixture noise.
@@ -33,6 +34,19 @@ export const config = {
       'appium:udid': process.env.SIM_UDID,
       'appium:deviceName': process.env.SIM_NAME,
       'appium:platformVersion': process.env.SIM_VERSION,
+      // The workflow boots the simulator without a window and waits for it. By
+      // default the driver wants a window, so it shut that simulator down and
+      // booted it again. In four trial runs on 2026-12-24 that took about 100
+      // seconds in two and passed the driver's 2-minute limit in the other two.
+      'appium:isHeadless': true,
+      // The driver's reset begins with stopping Safari, and in the same four
+      // runs that call hung for 5 to 8 minutes. It comes before the driver reads
+      // isHeadless, so that setting cannot prevent it, although none of seven
+      // headless runs without noReset hung.
+      // noReset also leaves Safari running between the two spec files. The
+      // second starts on whatever the first left, so each test opens its own
+      // page.
+      'appium:noReset': true,
       // Building and launching WebDriverAgent on a cold runner takes minutes.
       'appium:wdaLaunchTimeout': 600000,
       'appium:newCommandTimeout': 600,
@@ -54,8 +68,17 @@ export const config = {
   // passed only because Appium was up before the first worker asked.
   // logPath: Appium's log goes to e2e/wdio-appium.log, which the workflow keeps
   // when the run is red. Without it nothing keeps Appium's output.
+  // logTimestamp: without times the log cannot show where a slow start waited.
   services: [
-    ['appium', { command: 'appium', appiumStartTimeout: 120000, logPath: './', args: { port: 4723 } }],
+    [
+      'appium',
+      {
+        command: 'appium',
+        appiumStartTimeout: 120000,
+        logPath: './',
+        args: { port: 4723, logTimestamp: true },
+      },
+    ],
   ],
   port: 4723,
   reporters: ['spec', ['@qualflare/appium', { resultsDir: '../e2e-results', environment: 'production' }]],
