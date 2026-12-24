@@ -36,6 +36,11 @@ export const config = {
       // Building and launching WebDriverAgent on a cold runner takes minutes.
       'appium:wdaLaunchTimeout': 600000,
       'appium:newCommandTimeout': 600,
+      // How long the driver waits for Safari's web inspector to list the page.
+      // Its default is 5 seconds. On 2026-10-26 a cold runner needed more and
+      // the first worker never got a session: "The remote debugger did not
+      // return any connected web applications".
+      'appium:webviewConnectTimeout': 30000,
     },
   ],
   logLevel: 'error',
@@ -44,8 +49,11 @@ export const config = {
   connectionRetryTimeout: 600000,
   connectionRetryCount: 1,
   // @wdio/appium-service starts the Appium server for the run and stops it after.
+  // appiumStartTimeout: the service waits 30 seconds by default. On 2026-10-12
+  // a cold runner took longer; the service gave up, the run carried on, and it
+  // passed only because Appium was up before the first worker asked.
   services: [
-    ['appium', { command: 'appium', args: { port: 4723 } }],
+    ['appium', { command: 'appium', appiumStartTimeout: 120000, args: { port: 4723 } }],
   ],
   port: 4723,
   reporters: ['spec', ['@qualflare/appium', { resultsDir: '../e2e-results', environment: 'production' }]],
