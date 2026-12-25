@@ -76,7 +76,9 @@ jobs:
             fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           '
           rm -f package-lock.json
-          npm install --loglevel=error
+          # npm 11: the npm 10 bundled with these Node versions crashes while
+          # resolving the development tools from scratch.
+          npx -y npm@11 install --loglevel=error
         env:
           WDIO_MAJOR: ${{ matrix.wdio }}
       - name: Confirm the matrix version is the one actually installed
