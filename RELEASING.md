@@ -14,3 +14,10 @@
 Publishing needs the `NPM_TOKEN` secret; a local `npm publish` fails by design.
 The E2E upload needs `QF_TOKEN` and the Qualflare project `qualflare-appium`, with
 public reports enabled for the badge.
+
+## The component list
+
+The release workflow writes a list of the libraries that ship with the version. Nothing is published
+if that fails. Afterwards it puts the list (`*.cdx.json`) on the GitHub release, and creates that
+release from this version's part of `CHANGELOG.md` if there is none yet. So don't run
+`gh release create` by hand; change the notes with `gh release edit vX.Y.Z --notes-file <file>`.
