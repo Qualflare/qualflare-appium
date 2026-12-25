@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Development only: updated the libraries this repository installs to build and
+  test itself, to pick up their security fixes. Nothing changes in the published
+  package or in the versions of WebdriverIO you can use it with.
+
 ## 0.2.0 — 2026-10-03
 
 - Builds on `@qualflare/webdriverio` 0.2.0, so the service is now optional:
