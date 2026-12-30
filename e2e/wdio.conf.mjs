@@ -49,6 +49,10 @@ export const config = {
       'appium:noReset': true,
       // Building and launching WebDriverAgent on a cold runner takes minutes.
       'appium:wdaLaunchTimeout': 600000,
+      // Xcode's output goes into Appium's log. On 2026-12-30 WebDriverAgent took
+      // ten minutes to answer, and the log could not say whether Xcode was still
+      // building it or already launching it.
+      'appium:showXcodeLog': true,
       'appium:newCommandTimeout': 600,
       // How long the driver waits for Safari's web inspector to list the page.
       // Its default is 5 seconds. On 2026-10-26 a cold runner needed more and
