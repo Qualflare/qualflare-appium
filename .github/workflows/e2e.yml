@@ -136,15 +136,22 @@ jobs:
       # `!cancelled()` on the last two steps: a condition without a status check
       # runs only while every earlier step passed. When the upload failed, both
       # were skipped, and a red suite left neither its reports nor its verdict.
-      - name: Keep the reports and Appium's logs when something went wrong
-        if: ${{ !cancelled() && (steps.suite.outcome != 'success' || steps.verify.outcome != 'success') }}
+      #
+      # Kept on green runs too: a run can pass and still wait minutes for its
+      # first session. On 2026-12-28 the first spec file took 682 seconds, and
+      # only Appium's log could have shown what it waited for. 30 days, because
+      # the run is weekly and a slow log is read beside the earlier ones.
+      # continue-on-error: a failed artifact upload must not turn a green run red.
+      - name: Keep the reports and Appium's logs
+        if: ${{ !cancelled() }}
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-results
           path: |
             e2e-results/
             e2e/*.log
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: warn
 
       - name: Fail if the suite or the verifier was red
