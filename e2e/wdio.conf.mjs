@@ -67,7 +67,7 @@ export const config = {
   // a cold runner took longer; the service gave up, the run carried on, and it
   // passed only because Appium was up before the first worker asked.
   // logPath: Appium's log goes to e2e/wdio-appium.log, which the workflow keeps
-  // when the run is red. Without it nothing keeps Appium's output.
+  // for every run. Without it nothing keeps Appium's output.
   // logTimestamp: without times the log cannot show where a slow start waited.
   services: [
     [
